@@ -1,0 +1,73 @@
+@baseUrl = http://localhost:8000
+
+### Create an expense without an authenticated session - expect 401
+# Clear the PHPSESSID cookie before running this request.
+POST {{baseUrl}}/expenses
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "amount": "19.99",
+  "expenseDate": "2026-11-20",
+  "description": "Taxi"
+}
+
+### Create a valid expense - expect 201
+# First log in through auth.http and reuse its PHPSESSID cookie.
+POST {{baseUrl}}/expenses
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "amount": "19.99",
+  "expenseDate": "2026-11-20",
+  "description": "Taxi"
+}
+
+### Reject an expense with a zero amount - expect 422
+# Run after logging in through auth.http.
+POST {{baseUrl}}/expenses
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "amount": "0",
+  "expenseDate": "2026-11-20",
+  "description": "Taxi"
+}
+
+### Reject an expense with a future date - expect 422
+# Run after logging in through auth.http.
+POST {{baseUrl}}/expenses
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "amount": "19.99",
+  "expenseDate": "2099-01-01",
+  "description": "Taxi"
+}
+
+### Reject an expense with a nonexistent category - expect 422
+# Run after logging in through auth.http.
+POST {{baseUrl}}/expenses
+Content-Type: application/json
+
+{
+  "categoryId": 9999,
+  "amount": "19.99",
+  "expenseDate": "2026-11-20",
+  "description": "Taxi"
+}
+
+### Reject an expense with a blank description - expect 422
+# Run after logging in through auth.http.
+POST {{baseUrl}}/expenses
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "amount": "19.99",
+  "expenseDate": "2026-11-20",
+  "description": "   "
+}

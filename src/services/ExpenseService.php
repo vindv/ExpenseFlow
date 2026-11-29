@@ -21,20 +21,20 @@ class ExpenseService
         $description = trim($description);
 
         if($categoryId <= 0) {
-            throw new ValidationException('Category id must be greater than 0');
+            throw new ValidationException('Category id must be greater than 0.');
         }
 
         if(preg_match('/^\d{1,8}(\.\d{1,2})?$/', $amount) !== 1) {
             throw new ValidationException('The amount must be a number with up to 8 digits and 2 decimal places.');
         }
         if((float) $amount <= 0) {
-            throw new ValidationException('The amount must be greater than 0');
+            throw new ValidationException('The amount must be greater than 0.');
         }
 
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $expenseDate);
 
         if($date === false || $date->format('Y-m-d') !== $expenseDate) {
-            throw new ValidationException('The expense date must be a valid date in YYY-MM-DD format.');
+            throw new ValidationException('The expense date must be a valid date in YYYY-MM-DD format.');
         }
         if($date > new DateTimeImmutable('today')) {
             throw new ValidationException('The expense date cannot be in the future.');

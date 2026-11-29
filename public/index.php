@@ -2,9 +2,15 @@
 declare(strict_types=1);
 
 use ExpenseFlow\database\Connection;
+
+use ExpenseFlow\repositories\ExpenseRepository;
 use ExpenseFlow\repositories\UserRepository;
+
 use ExpenseFlow\services\AuthService;
+use ExpenseFlow\services\ExpenseService;
+
 use ExpenseFlow\controllers\AuthController;
+use ExpenseFlow\controllers\ExpenseController;
 
 use ExpenseFlow\exceptions\{
     MethodNotAllowedException,
@@ -22,13 +28,18 @@ use ExpenseFlow\http\{
 require __DIR__ . '/../vendor/autoload.php';
 
 try {
-    $config = require __DIR__ . '/../config/database.php';
+    $database = require __DIR__ . '/../config/database.php';
+    
+    $connection = (new Connection($database))->getConnection();
+    
+    $userRepository = new UserRepository($connection);
+    $expenseRepository = new ExpenseRepository($connection);
 
-    $pdo = (new Connection($config))->getConnection();
-    $users = new UserRepository($pdo);
-    $auth = new AuthService($users);
+    $authService = new AuthService($userRepository);
+    $expenseService = new ExpenseService($expenseRepository);
 
-    $authController = new AuthController($auth);
+    $authController = new AuthController($authService);
+    $expenseController = new ExpenseController($expenseService);
 
     $request = new Request();
     $router = new Router();
@@ -41,6 +52,8 @@ try {
     $router->get('/health', function (Request $request) {
         JsonResponse::send(200, ['healthcheck' => true]);
     });
+
+    $router->post('/expenses', [$expenseController, 'create']);
 
     $router->dispatch($request);
 
