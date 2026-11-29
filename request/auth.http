@@ -1,101 +1,94 @@
-### Registro válido
-POST http://localhost:8000/register
+@baseUrl = http://localhost:8000
+@testEmail = test.router@example.com
+@testPassword = clave12345
+
+### Check API health
+GET {{baseUrl}}/health
+
+### Register a new user
+# Expect: 201
+# Use a new email address each time you run this request.
+POST {{baseUrl}}/register
 Content-Type: application/json
 
 {
-  "name": "Luis",
-  "email": "luis@example.com",
-  "password": "clave12345"
+  "name": "Test Router",
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
 }
 
-### Password numérico (espera 422)
-POST http://localhost:8000/register
+### Reject a numeric password
+# Expect: 422 because password must be a string.
+POST {{baseUrl}}/register
 Content-Type: application/json
 
 {
-  "name": "Luis",
-  "email": "luis@example.com",
+  "name": "Numeric Password Test",
+  "email": "numeric.password@example.test",
   "password": 123
 }
 
-### Ruta inexistente (espera 404)
-POST http://localhost:8000/otra-cosa
+### Reject duplicate email
+# Expect: 422
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+  "name": "Test Router",
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
+}
+
+### Return 404 for an unknown route
+POST {{baseUrl}}/not-a-route
 Content-Type: application/json
 
 {}
 
-### Login correcto - espero 200
-# Espero: status 200, body con data.id, data.name, data.email, data.role
-#         NO debe aparecer password_hash
-#         Header Set-Cookie: PHPSESSID=... presente
-POST http://localhost:8000/login
+### Log in with valid credentials
+# Expect: 200
+# The response must not include password_hash.
+# Expect a PHPSESSID cookie.
+POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "email": "luis@example.com",
-  "password": "clave12345"
+  "email": "{{testEmail}}",
+  "password": "{{testPassword}}"
 }
 
-### Login con contraseña incorrecta - espero 401
-# Espero: status 401, body {"error":"Invalid credentials."}
-#         Sin Set-Cookie de sesión nueva
-POST http://localhost:8000/login
+### Get the current user after login
+# Expect: 200 with the same session cookie.
+GET {{baseUrl}}/me
+
+### Reject an incorrect password
+# Expect: 401 with {"error":"Invalid credentials"}
+POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "email": "luis@example.com",
-  "password": "claveIncorrecta"
+  "email": "{{testEmail}}",
+  "password": "wrong-password"
 }
 
-### Login con email inexistente - espero 401
-# Espero: status 401, body {"error":"Invalid credentials."}  (mismo mensaje exacto que el anterior)
-#         Importante: no debe revelar si el email existe o no
-POST http://localhost:8000/login
+### Reject an unknown email with the same generic response
+# Expect: 401 with the same response as the incorrect-password request.
+POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "email": "noexiste@example.com",
-  "password": "clave12345"
+  "email": "missing.user@example.test",
+  "password": "{{testPassword}}"
 }
 
-### Login sin password - espero 422
-# Espero: status 422, body {"error":"Email and password are required."}
-POST http://localhost:8000/login
+### Reject login when the password is missing
+# Expect: 422
+POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-  "email": "luis@example.com"
+  "email": "{{testEmail}}"
 }
 
-### TEST 1 — POST /register usuario NUEVO → espero 201
-POST http://localhost:8000/register
-Content-Type: application/json
-
-{
-  "name": "Test Router 2",
-  "email": "test.router.2@example.com",
-  "password": "clave12345"
-}
-
-### TEST 2 — POST /login con ese usuario nuevo → espero 200
-POST http://localhost:8000/login
-Content-Type: application/json
-
-{
-  "email": "test.router@example.com",
-  "password": "clave12345"
-}
-
-### TEST 0 — GET /ping → espero 200 {"pong":true}
-# Requiere ruta temporal en index.php (ver abajo)
-GET http://localhost:8000/ping
-
-### GET register - espero 405
-GET http://localhost:8000/register
-
-
-### POST otra-cosa - espero 404
-POST http://localhost:8000/otra-cosa
-Content-Type: application/json
-
-{}
+### Return 405 when the route exists but the method is not allowed
+GET {{baseUrl}}/register
