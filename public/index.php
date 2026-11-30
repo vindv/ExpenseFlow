@@ -58,7 +58,6 @@ try {
 
     $router->get('/categories', [$categoryController, 'listCategory']);
 
-
     $router->get('/me', [$authController, 'me']);
     $router->get('/health', function (Request $request) {
         JsonResponse::send(200, ['healthcheck' => true]);

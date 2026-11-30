@@ -10,6 +10,18 @@ use RuntimeException;
 class Request
 {
 
+    private array $params = [];
+
+    public function getParam(string $name): ?string
+    {
+        return $this->params[$name] ?? null;
+    }
+
+    public function setParams(array $params): void
+    {
+        $this->params = $params;
+    }
+
     public function getMethod(): string
     {
         return $_SERVER['REQUEST_METHOD'] ?? '';

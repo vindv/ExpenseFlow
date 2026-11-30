@@ -9,7 +9,7 @@ use ExpenseFlow\exceptions\NotFoundException;
 class Router
 {
 
-    /** @var array */
+    /** @var array<int, array{method: string, regex: string, handler: callable}> */
     private array $routes = [];
 
     /**
@@ -20,7 +20,13 @@ class Router
      */
     private function add(string $method, string $path, callable $handler): void
     {
-        $this->routes[$path][$method] = $handler;
+        $regex = '#^' . preg_replace('#\{(\w+)\}#', '(?<$1>[^/]+)', $path) . '$#';
+
+        $this->routes[] = [
+            'method' => $method,
+            'regex' => $regex,
+            'handler' => $handler,
+        ];
     }
 
     /**
@@ -73,15 +79,31 @@ class Router
         $path = $request->getPath();
         $method = $request->getMethod();
 
-        if(!isset($this->routes[$path])) {
-            throw new NotFoundException('No route is registered for the requested path.');
+        $pathMatched = false;
+
+        foreach($this->routes as $route) {
+            if(preg_match($route['regex'], $path, $matches) !== 1) {
+                continue;
+            }
+
+            $pathMatched = true;
+
+            if($route['method'] !== $method) {
+                continue;
+            }
+
+            $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
+            $request->setParams($params);
+
+            $route['handler']($request);
+            return;
         }
-        if(!isset($this->routes[$path][$method])) {
+
+        if($pathMatched) {
             throw new MethodNotAllowedException('The requested HTTP method is not supported for this route.');
         }
 
-        $handler = $this->routes[$path][$method];
-        $handler($request);
+        throw new NotFoundException('No route is registered for the requested path.');
     }
 
 }
