@@ -11,11 +11,22 @@ use DateTimeImmutable;
 class ExpenseService
 {
 
+    /**
+     * @param ExpenseRepository $expenseRepository
+     */
     public function __construct(
         private ExpenseRepository $expenseRepository
     ){}
 
 
+    /**
+     * @param int $userId
+     * @param int $categoryId
+     * @param string $amount
+     * @param string $expenseDate
+     * @param string $description
+     * @return int
+     */
     public function register(int $userId, int $categoryId, string $amount, string $expenseDate, string $description): int
     {
         $description = trim($description);
@@ -56,6 +67,15 @@ class ExpenseService
 
             throw $e;
         }
+    }
+
+    /**
+     * @param int $userId
+     * @return array
+     */
+    public function listByUser(int $userId): array
+    {
+        return $this->expenseRepository->findByUserId($userId);
     }
 
 

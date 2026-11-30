@@ -41,4 +41,12 @@ class ExpenseController
         JsonResponse::send(201, ['data' => ['id' => $expenseId]]);
     }
 
+    public function listExpenses(Request $request): void
+    {
+        $userId = Session::requireUserId();
+
+        $expenses = $this->service->listByUser($userId);
+
+        JsonResponse::send(200, ['data' => $expenses]);
+    }
 }

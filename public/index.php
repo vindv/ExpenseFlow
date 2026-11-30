@@ -53,6 +53,7 @@ try {
         JsonResponse::send(200, ['healthcheck' => true]);
     });
 
+    $router->get('/expenses', [$expenseController, 'listExpenses']);
     $router->post('/expenses', [$expenseController, 'create']);
 
     $router->dispatch($request);

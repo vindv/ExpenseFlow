@@ -71,3 +71,11 @@ Content-Type: application/json
   "expenseDate": "2026-11-20",
   "description": "   "
 }
+
+### List expenses for the authenticated user - expect 200
+# First log in through auth.http and reuse its PHPSESSID cookie.
+GET {{baseUrl}}/expenses
+
+### List expenses without an authenticated session - expect 401
+# Clear the PHPSESSID cookie before running this request.
+GET {{baseUrl}}/expenses

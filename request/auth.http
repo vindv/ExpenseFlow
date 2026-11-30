@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:8000
-@testEmail = test.router@example.com
+@testEmail = expenseflow.auth.bc1c39b27c5a429aa974f6ab1e09b73b@example.test
 @testPassword = clave12345
 
 ### Check API health
