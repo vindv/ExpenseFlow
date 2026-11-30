@@ -1,12 +1,15 @@
 <?php
 declare(strict_types=1);
 
+use ExpenseFlow\controllers\CategoryController;
 use ExpenseFlow\database\Connection;
 
+use ExpenseFlow\repositories\CategoryRepository;
 use ExpenseFlow\repositories\ExpenseRepository;
 use ExpenseFlow\repositories\UserRepository;
 
 use ExpenseFlow\services\AuthService;
+use ExpenseFlow\services\CategoryService;
 use ExpenseFlow\services\ExpenseService;
 
 use ExpenseFlow\controllers\AuthController;
@@ -34,12 +37,15 @@ try {
     
     $userRepository = new UserRepository($connection);
     $expenseRepository = new ExpenseRepository($connection);
+    $categoryRepository = new CategoryRepository($connection);
 
     $authService = new AuthService($userRepository);
     $expenseService = new ExpenseService($expenseRepository);
+    $categoryService = new CategoryService($categoryRepository);
 
     $authController = new AuthController($authService);
     $expenseController = new ExpenseController($expenseService);
+    $categoryController = new CategoryController($categoryService);
 
     $request = new Request();
     $router = new Router();
@@ -47,14 +53,16 @@ try {
     $router->post('/register', [$authController, 'register']);
     $router->post('/login', [$authController, 'login']);
 
-    $router->get('/me', [$authController, 'me']);
+    $router->get('/expenses', [$expenseController, 'listExpenses']);
+    $router->post('/expenses', [$expenseController, 'create']);
 
+    $router->get('/categories', [$categoryController, 'listCategory']);
+
+
+    $router->get('/me', [$authController, 'me']);
     $router->get('/health', function (Request $request) {
         JsonResponse::send(200, ['healthcheck' => true]);
     });
-
-    $router->get('/expenses', [$expenseController, 'listExpenses']);
-    $router->post('/expenses', [$expenseController, 'create']);
 
     $router->dispatch($request);
 
